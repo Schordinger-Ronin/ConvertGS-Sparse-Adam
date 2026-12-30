@@ -1,0 +1,7 @@
+# Install a CUDA-enabled torch first. The Linux PyTorch wheel supplies Triton.
+torch>=2.7
+numpy>=1.26
+Pillow>=10
+plyfile>=1.1
+ninja>=1.11
+packaging>=23

@@ -1,0 +1,35 @@
+# Caches, builds, environments
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.o
+*.a
+*.cubin
+_build/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+.pytest_cache/
+.idea/
+.vscode/
+# User data, logs & secrets
+.env*
+*.key
+*.pem
+*.ply
+*.bin
+*.zip
+*.tar*
+*.log
+*.pth
+*.pt
+data/
+runs/
+outputs/
+*.part
+*.timing.json
+.ruff_cache/
