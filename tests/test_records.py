@@ -1,7 +1,8 @@
-"""Replay the published timing decisions on CPU, without loading any scene."""
+"""Audit the published timing decisions and the fixed-step LPIPS supplement."""
 import csv
+import math
 from pathlib import Path
-from statistics import median
+from statistics import fmean, median
 import unittest
 
 from convertgs.timing import match, median_index
@@ -106,6 +107,32 @@ class TestRecords(unittest.TestCase):
                     self.assertEqual(seconds, float(row[method + "_compute_s"]))
                     self.assertAlmostEqual(float(row["fixed_load_s"]) + seconds,
                                            float(row[method + "_to_gpu_s"]))
+
+    def test_fixed_replay_metrics(self):
+        """Verify paired views, per-scene aggregation and the published macro means."""
+        views = read_rows("lpips3584_views.csv")
+        self.assertEqual(len(views), 481)
+        self.assertEqual({v["scene"] for v in views}, SCENES)
+        for row in self.summary:
+            with self.subTest(scene=row["scene"]):
+                subset = [v for v in views if v["scene"] == row["scene"]]
+                self.assertEqual([int(v["heldout_index"]) for v in subset],
+                                 list(range(1, int(row["test_views"]) + 1)))
+                for method in ("Full3584", "Sparse3584"):
+                    for suffix in ("replay_psnr", "replay_ssim", "lpips"):
+                        key = f"{method}_{suffix}"
+                        values = [float(v[key]) for v in subset]
+                        self.assertTrue(all(map(math.isfinite, values)))
+                        self.assertAlmostEqual(fmean(values), float(row[key]), places=12)
+                self.assertAlmostEqual(float(row["Sparse3584_lpips"]) - float(row["Full3584_lpips"]),
+                                       float(row["Sparse_minus_full_lpips"]), places=12)
+        for method, label in (("Full3584", "Adam · 全像素"), ("Sparse3584", "稀疏 Adam · ¼ 像素")):
+            avg = fmean(float(row[method + "_lpips"]) for row in self.summary)
+            for page in (RESULTS.parent / "README.md", RESULTS / "README.md"):
+                lines = page.read_text(encoding="utf-8").splitlines()
+                header = f"| {label} | 3,584 步 |"
+                scores = [line.split("|")[5].strip() for line in lines if line.startswith(header)]
+                self.assertEqual(scores, [f"{avg:.4f}"])
 
 
 if __name__ == "__main__":

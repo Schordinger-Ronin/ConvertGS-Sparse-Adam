@@ -42,17 +42,19 @@ weight remain fixed. The first camera traversal uses farthest-point sampling
 over camera centers and view directions. Later traversals shuffle that order
 with the same seed schedule as sampled Adam.
 
-| Classic 15, per-scene means | Camera visits | PSNR (dB) | SSIM | Compute (s) |
-|---|---:|---:|---:|---:|
-| Full, equal step count | 3,584 | 26.8988 | 0.8308 | 18.1401 |
-| Sampled, 2 × 2 | 3,584 | 26.8964 | 0.8290 | 8.9058 |
+| Classic 15, per-scene means | Camera visits | PSNR (dB) | SSIM | LPIPS ↓ | Compute (s) |
+|---|---:|---:|---:|---:|---:|
+| Full, equal step count | 3,584 | 26.8988 | 0.8308 | 0.2759 | 18.1401 |
+| Sampled, 2 × 2 | 3,584 | 26.8964 | 0.8290 | 0.2781 | 8.9058 |
 
 These archived runs start independently from the same Stage 1 model. At equal
 step count the full-image mean is higher by 0.0025 dB and 0.0018 SSIM.
 The [per-scene table](../../results/) reports both arms for all 15 scenes.
 
 Each reported scene time is the median of three synchronized runs after
-warm-up, including image upload and optimizer setup. Quality was evaluated
-on the last output. These times exclude Stage 1, disk I/O, calibration trials
+warm-up, including image upload and optimizer setup. PSNR and SSIM were evaluated
+on the last output. LPIPS (VGG v0.1) was measured in a separate single replay
+per method and scene on the same 481 held-out images. See the
+[paired per-view scores](../../results/lpips3584_views.csv). These times exclude Stage 1, disk I/O, calibration trials
 and held-out scoring. The archived comparison did not record end-to-end
 times. Camera visits do not give an equal-step count for a feed-forward KNN.
